@@ -15,7 +15,8 @@
 -- power per-tenant chrome cards, not just the all-states global ones.
 --
 -- element_group buckets by user intent, one card each:
---   'nav'            — logo, About/Privacy/Terms, language switch (wayfinding)
+--   'nav'            — logo, About/Privacy/Terms, language switch, partner header
+--                      links (wayfinding)
 --   'social'         — LinkedIn / Facebook / Instagram (outbound advocacy)
 --   'feedback_share' — Report a Bug, Contact Us, Share (support / sharing)
 -- element is the friendly label plotted within a card. event_date_parsed is the
@@ -27,6 +28,7 @@ with ui_events as (
         event_date_parsed,
         event_name,
         link_name,
+        link_location,
         location,
         feedback_channel,
         social_network,
@@ -54,8 +56,13 @@ shares as (
 ),
 
 -- Classify each raw footer event into (element_group, element). Chrome link_clicks
--- carry the legal-link names; the in-step content links (Public Charge / Other State
--- Options) and internal edit-nav links are NOT footer chrome, so they're excluded.
+-- are the footer legal links and the partner header links (link_location 'header',
+-- from the standard co-branded page layout). The legal-link names only count from the
+-- footer: the Disclaimer step repeats Privacy/Terms inline (link_location
+-- 'disclaimer_inline'), and a partner header link could share a name. Legacy rows with
+-- no link_location can't be told apart, so they still count as footer. In-step content links (Public
+-- Charge / Other State Options) and internal edit-nav links are NOT chrome, so
+-- they're excluded.
 classified as (
     select
         session_key,
@@ -72,7 +79,12 @@ classified as (
             when event_name = 'screener_social_click' then initcap(social_network)
             when event_name = 'screener_feedback_click' and feedback_channel = 'survey' then 'Report a Bug'
             when event_name = 'screener_feedback_click' and feedback_channel = 'email' then 'Contact Us'
-            when link_name in ('About Us', 'Privacy Policy', 'Terms and Conditions') then link_name
+            when event_name = 'screener_link_click' and link_location = 'header'
+                then concat('Header link: ', coalesce(link_name, '(unnamed)'))
+            when event_name = 'screener_link_click'
+                and coalesce(link_location, 'footer') = 'footer'
+                and link_name in ('About Us', 'Privacy Policy', 'Terms and Conditions')
+                then link_name
             else null  -- in-step content / edit-nav link_clicks: not footer chrome
         end as element,
         row_state

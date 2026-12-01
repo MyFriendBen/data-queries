@@ -167,7 +167,7 @@ resource "metabase_card" "screener_chrome_nav" {
 
   json = jsonencode({
     name                = "Header & Footer Links"
-    description         = "Of all sessions, the % that used each persistent header/footer element: the logo, the footer About/Privacy/Terms links, and the language switcher. Hover for the session count."
+    description         = "Of all sessions, the % that used each persistent header/footer element: the logo, the footer About/Privacy/Terms links, a partner's header links, and the language switcher. Hover for the session count."
     collection_id       = tonumber(local.tenant_collection_map[each.key].id)
     collection_position = null
     cache_ttl           = null
