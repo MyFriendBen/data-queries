@@ -217,9 +217,9 @@ check "tenant_credentials_are_tenant_scoped" {
 
 # Launch date for the 211 Metro Chicago referrer dashboard (referrer_dashboards.tf).
 #
-# Null by default: no date predicate is emitted, so the cards cover every
-# screener attributed to them (their referrer has been live since June 2026).
-# Set it only to start their numbers from a chosen date.
+# Set to 2026-10-27 so the cards start their numbers from that date. Set it to
+# null to emit no date predicate and cover every screener attributed to them
+# (their referrer has been live since June 2026).
 #
 # Deploy-time value, deliberately not a dashboard filter: a viewer must not be
 # able to move it. Changing it is one edit plus an apply, and every card picks
@@ -227,7 +227,7 @@ check "tenant_credentials_are_tenant_scoped" {
 variable "chicago211_launch_date" {
   description = "ISO date (YYYY-MM-DD); 211 Metro Chicago cards count only screeners submitted on or after it. Null disables the date predicate."
   type        = string
-  default     = null
+  default     = "2026-10-27"
 
   # Interpolated straight into card SQL, so constrain the shape.
   validation {
