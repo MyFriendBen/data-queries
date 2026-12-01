@@ -11,6 +11,33 @@
 -- outside the selected date range.  Exposing screen_id lets the dashboard SQL
 -- filter with `WHERE screen_id IN (SELECT id FROM mart_screener_data WHERE ...)`
 -- instead, which correctly enforces the date boundary.
+
+-- Saved results keep the program name from when they were calculated. Map old names
+-- of renamed programs to the current name (program_name_renames seed), so screens
+-- from before and after a rename count as one benefit.
+WITH renames AS (
+    SELECT
+        wl.white_label_id,
+        r.old_name_abbreviated,
+        r.new_name_abbreviated
+    FROM {{ ref('program_name_renames') }} AS r
+    INNER JOIN {{ ref('stg_white_label') }} AS wl
+        ON r.white_label_code = wl.white_label_code
+),
+
+program_eligibility AS (
+    SELECT
+        pe.eligibility_snapshot_id,
+        pe.white_label_id,
+        pe.annual_value,
+        COALESCE(rn.new_name_abbreviated, pe.name_abbreviated) AS name_abbreviated
+    FROM {{ ref('stg_program_eligibility') }} AS pe
+    LEFT JOIN renames AS rn
+        ON
+            pe.white_label_id = rn.white_label_id
+            AND pe.name_abbreviated = rn.old_name_abbreviated
+)
+
 SELECT
     msd.id                                              AS screen_id,
     COALESCE(pn.text, pe.name_abbreviated)              AS benefit_display_name,
@@ -24,7 +51,7 @@ SELECT
     msd.utm_medium,
     msd.utm_source
 FROM {{ ref('mart_screener_data') }} AS msd
-INNER JOIN {{ ref('stg_program_eligibility') }} AS pe
+INNER JOIN program_eligibility AS pe
     ON
         msd.latest_snapshot_id = pe.eligibility_snapshot_id
         AND pe.annual_value > 0
