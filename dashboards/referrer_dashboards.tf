@@ -65,6 +65,17 @@ locals {
       audience        = "the Denver Preschool Program"
       engagement_tabs = true
     }
+    nj211 = {
+      display_name   = "2-1-1 New Jersey"
+      tenant         = "nj"
+      collection_id  = metabase_collection.nj211.id
+      referrer_codes = ["211nj"]
+      # NJ-wide: no county limit.
+      extra_predicate = null
+      launch_date     = null
+      audience        = "2-1-1 New Jersey"
+      engagement_tabs = false
+    }
   }
 
   # SQL IN-list of each dashboard's codes. Codes are admin-entered slugs; the
