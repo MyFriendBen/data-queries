@@ -139,6 +139,7 @@ rather than at grant time.
 | `CESN_DB_USER/PASS` | `wl_cesn_4_ro` | CESN tenant Metabase (white_label_id=4) |
 | `KS_DB_USER/PASS` | `wl_ks_42_ro` | KS tenant Metabase (white_label_id=42) |
 | `MO_DB_USER/PASS` | `wl_mo_43_ro` | MO tenant Metabase (white_label_id=43) |
+| `NJ_DB_USER/PASS` | `wl_nj_44_ro` | NJ tenant Metabase (white_label_id=44) |
 | `CO_TAX_CALCULATOR_DB_USER/PASS` | `wl_co_tax_calculator_3_ro` | CO Tax Calculator Metabase (white_label_id=3) |
 
 ### Variables (Settings → Environments → production → Variables)
@@ -182,6 +183,8 @@ rather than at grant time.
 | `KS_DB_PASS` | KS tenant credential password | Same as above |
 | `MO_DB_USER` | MO tenant credential username | `heroku pg:credentials:url -a cobenefits-api --name wl_mo_43_ro` |
 | `MO_DB_PASS` | MO tenant credential password | Same as above |
+| `NJ_DB_USER` | NJ tenant credential username | `heroku pg:credentials:url -a cobenefits-api --name wl_nj_44_ro` |
+| `NJ_DB_PASS` | NJ tenant credential password | Same as above |
 | `BIGQUERY_SA_KEY` | BigQuery service account key (JSON) | From `metabase-bigquery@mfb-data.iam.gserviceaccount.com` |
 
 ---

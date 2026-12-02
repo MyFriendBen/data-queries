@@ -56,6 +56,10 @@ tenant_db_credentials = {
     username = "wl_mo_43_ro"
     password = "your_password"
   }
+  nj = {
+    username = "wl_nj_44_ro"
+    password = "your_password"
+  }
 }
 
 # Tenant Configuration (Non-sensitive)
@@ -112,6 +116,11 @@ tenants = {
     name           = "mo"
     display_name   = "Missouri"
     white_label_id = 43
+  }
+  nj = {
+    name           = "nj"
+    display_name   = "New Jersey"
+    white_label_id = 44
   }
 }
 

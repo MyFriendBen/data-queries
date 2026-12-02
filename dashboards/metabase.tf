@@ -251,10 +251,24 @@ resource "metabase_collection" "chicago211" {
 
 # Referrer dashboard collections — one per entry in local.referrer_dashboards
 # (referrer_dashboards.tf), chained like the ones above. Chain the next one off
-# metabase_collection.dpp.
+# metabase_collection.nj211.
 resource "metabase_collection" "dpp" {
   name       = "Denver Preschool Program"
   depends_on = [metabase_collection.chicago211]
+}
+
+# New Jersey tenant collection (MFB-2534). Chained at the end rather than after
+# tenant_collection_mo so no existing collection's depends_on has to change.
+resource "metabase_collection" "tenant_collection_nj" {
+  name       = "New Jersey"
+  depends_on = [metabase_collection.dpp]
+}
+
+# 2-1-1 New Jersey referrer dashboard collection: the `211nj` referrer inside the
+# NJ white label. An entry in local.referrer_dashboards (referrer_dashboards.tf).
+resource "metabase_collection" "nj211" {
+  name       = "2-1-1 New Jersey"
+  depends_on = [metabase_collection.tenant_collection_nj]
 }
 
 # Map for other resources to reference tenant collections by key
@@ -269,6 +283,7 @@ locals {
     cesn              = metabase_collection.tenant_collection_cesn
     ks                = metabase_collection.tenant_collection_ks
     mo                = metabase_collection.tenant_collection_mo
+    nj                = metabase_collection.tenant_collection_nj
     co_tax_calculator = metabase_collection.tenant_collection_co_tax_calculator
   }
 

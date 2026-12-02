@@ -94,6 +94,11 @@ variable "tenants" {
       display_name   = "Missouri"
       white_label_id = 43
     }
+    nj = {
+      name           = "nj"
+      display_name   = "New Jersey"
+      white_label_id = 44
+    }
   }
 }
 

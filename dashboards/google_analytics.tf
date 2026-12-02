@@ -38,6 +38,7 @@ locals {
     cesn = ["cesn"]
     ks   = ["ks"]
     mo   = ["mo"]
+    nj   = ["nj"]
   }
 
   # Pre-computed SQL IN clause per tenant for use in native queries.
