@@ -16,7 +16,10 @@
 -- CLASSIFICATION now keys off link_location (FE #2163 gap #3), not link_name.
 -- Site-chrome footer clicks (logo, language, About/Privacy/Terms legal links) also
 -- fire as screener_link_click; they carry link_location = 'footer' and are served by
--- mart_screener_footer_engagement, so we EXCLUDE 'footer' here. Crucially this fixes
+-- mart_screener_footer_engagement, so we EXCLUDE 'footer' here. Partner header links on
+-- the standard co-branded page layout are site chrome too: they carry
+-- link_location = 'header', are excluded here, and are also reported in
+-- mart_screener_footer_engagement. Crucially this fixes
 -- the old name-based exclusion, which wrongly dropped Privacy/Terms clicked INLINE on
 -- the Disclaimer step (same link name, different location) — those carry
 -- link_location = 'disclaimer_inline' and are now correctly retained as in-step
@@ -36,9 +39,9 @@ with clicks as (
         screener_step_name
     from {{ ref('stg_ga_screener_ui_events') }}
     where event_name = 'screener_link_click'
-        -- Exclude footer/chrome. New events: by location. Legacy events (null
-        -- location): fall back to the old name-based exclusion.
-        and coalesce(link_location, '') != 'footer'
+        -- Exclude footer/header chrome. New events: by location. Legacy events
+        -- (null location): fall back to the old name-based exclusion.
+        and coalesce(link_location, '') not in ('footer', 'header')
         and not (
             link_location is null
             and coalesce(link_name, '') in ('About Us', 'Privacy Policy', 'Terms and Conditions')

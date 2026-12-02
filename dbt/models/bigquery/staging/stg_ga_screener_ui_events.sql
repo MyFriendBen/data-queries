@@ -14,7 +14,7 @@
 --                                 sent, it's PII)
 --   screener_nps_score_submitted / _reason_submitted / _reason_skipped — NPS
 --   screener_feedback_click     — feedback CTA (channel: survey | email)
---   screener_link_click         — a content/footer link (link_name, step)
+--   screener_link_click         — a content/header/footer link (link_name, step)
 --   screener_logo_click         — logo (location: header | footer)
 --   screener_language_changed   — header language switch (as a boolean "a switch
 --                                 happened" signal; the by-language distribution is
@@ -26,7 +26,7 @@
 --                                 screener_form_back). Context-only.
 -- screener_state / screener_uid arrive as params.
 -- link_location (FE #2163 gap #3) disambiguates where a screener_link_click fired
--- ('footer' | 'disclaimer_inline' | 'zip_code_inline' | 'results_needs').
+-- ('header' | 'footer' | 'disclaimer_inline' | 'zip_code_inline' | 'results_needs').
 
 select
     event_date,

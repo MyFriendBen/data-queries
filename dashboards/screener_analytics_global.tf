@@ -1149,7 +1149,7 @@ resource "metabase_card" "global_screener_chrome_nav" {
 
   json = jsonencode({
     name                = "Header & Footer Links"
-    description         = "Of all sessions, the % that used each persistent header/footer element: the logo, the footer About/Privacy/Terms links, and the language switcher. Hover for the session count. (All states — these aren't attributed to a single state.)"
+    description         = "Of all sessions, the % that used each persistent header/footer element: the logo, the footer About/Privacy/Terms links, a partner's header links, and the language switcher. Hover for the session count. (All states — these aren't attributed to a single state.)"
     collection_id       = local.global_col_id
     collection_position = null
     cache_ttl           = null
