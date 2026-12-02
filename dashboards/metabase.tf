@@ -261,6 +261,7 @@ resource "metabase_collection" "tenant_collection_nj" {
   depends_on = [metabase_collection.dpp]
 }
 
+# Chain the next resource off of metabase_collection.nj211.
 resource "metabase_collection" "nj211" {
   name       = "2-1-1 New Jersey"
   depends_on = [metabase_collection.tenant_collection_nj]
