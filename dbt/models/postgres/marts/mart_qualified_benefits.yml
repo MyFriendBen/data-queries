@@ -14,6 +14,9 @@ models:
 
       Dynamic: joins stg_program_eligibility directly, so new programs are included
       automatically without code changes.
+
+      Renamed programs: old names in saved results are mapped to the current name
+      (program_name_renames seed), so a renamed program is one benefit.
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -32,9 +35,6 @@ models:
 
       - name: partner
         description: "Referral partner associated with the screener"
-
-      - name: county
-        description: "County associated with the screener"
 
       - name: submission_date
         description: "Date the screener was submitted"
@@ -60,7 +60,8 @@ models:
       - name: benefit_name
         description: >
           Language-agnostic program slug (e.g. 'snap', 'wic'). Use this for grouping
-          instead of benefit_display_name to avoid translation duplicates.
+          instead of benefit_display_name to avoid translation duplicates. Always the
+          current name (see program_name_renames).
         tests:
           - not_null
 
@@ -76,3 +77,37 @@ models:
         description: "County grouping dimension. Null/blank source values are normalized to 'Unspecified'."
         tests:
           - not_null
+
+seeds:
+  - name: program_name_renames
+    description: >
+      Old -> current program name per white label, for renamed programs. Used by
+      mart_qualified_benefits. When program B is renamed to C, add a row B -> C and
+      change existing rows with new name B to C. Assumes one white label per code.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - white_label_code
+              - old_name_abbreviated
+    columns:
+      - name: white_label_code
+        description: "White label code (screener_whitelabel.code), e.g. 'nc'"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                field: white_label_code
+                to: ref('stg_white_label')
+      - name: old_name_abbreviated
+        description: "Name before the rename, as stored in saved results"
+        tests:
+          - not_null
+      - name: new_name_abbreviated
+        description: "Current name"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                field: name_abbreviated
+                to: ref('stg_white_label_programs')
