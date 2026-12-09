@@ -240,6 +240,30 @@ base_table_1 AS (
     LEFT JOIN student_flags AS sf ON ss.id = sf.screen_id
 ),
 
+-- Snapshots where the household is eligible for a regular (non-emergency) Medicaid program.
+-- Emergency Medicaid is calculated as "eligible for the state's Medicaid except for immigration
+-- status", and the API does not filter by immigration status when it writes a snapshot (the
+-- results page does). So every Medicaid-eligible household also has emergency Medicaid eligible,
+-- and summing both counts the same coverage twice.
+medicaid_snapshots AS (
+    SELECT DISTINCT pe.eligibility_snapshot_id
+    FROM {{ ref('stg_program_eligibility') }} AS pe
+    WHERE
+        pe.name_abbreviated LIKE '%medicaid'
+        AND pe.name_abbreviated NOT LIKE '%emergency_medicaid'
+        AND pe.annual_value > 0
+),
+
+-- Emergency Medicaid is kept only for households with no regular Medicaid eligibility.
+benefit_program_values AS (
+    SELECT pe.*
+    FROM {{ ref('stg_program_eligibility') }} AS pe
+    LEFT JOIN medicaid_snapshots AS ms ON pe.eligibility_snapshot_id = ms.eligibility_snapshot_id
+    WHERE
+        pe.name_abbreviated NOT LIKE '%emergency_medicaid'
+        OR ms.eligibility_snapshot_id IS NULL
+),
+
 benefit_aggregates AS (
     SELECT
         pe.eligibility_snapshot_id,
@@ -252,7 +276,7 @@ benefit_aggregates AS (
         SUM(
             CASE WHEN NOT pe.tax_category THEN pe.annual_value ELSE 0 END
         ) AS non_tax_credit_benefits_annual
-    FROM {{ ref('stg_program_eligibility') }} AS pe
+    FROM benefit_program_values AS pe
     GROUP BY pe.eligibility_snapshot_id
 ),
 
