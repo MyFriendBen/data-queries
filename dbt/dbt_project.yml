@@ -42,6 +42,13 @@ seeds:
         county_name: varchar(64)
         region: varchar(32)
         region_sort: integer
+    program_name_renames:
+      +enabled: "{{ target.type == 'postgres' }}"
+      +schema: internal
+      +column_types:
+        white_label_code: varchar(32)
+        old_name_abbreviated: varchar(120)
+        new_name_abbreviated: varchar(120)
 
 models:
   benefits_dbt:
